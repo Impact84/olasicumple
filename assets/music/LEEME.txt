@@ -1,0 +1,11 @@
+=== PLAYLIST DE CUMPLEAÑOS DE ANDREA ===
+
+La web busca automáticamente estos 3 archivos MP3 en esta carpeta (assets/music/):
+
+1. amor-mio.mp3              -> "Amor Mío" - Diego Barrera Requintista
+                                (Por defecto ya copié tu canción de Olasi aquí para que funcione de inmediato; reemplázala con el MP3 real de Amor Mío cuando lo descargues)
+2. dos-oruguitas.mp3         -> "Dos Oruguitas" - Sebastián Yatra
+3. cant-take-my-eyes.mp3     -> "Can't Take My Eyes Off You" - Joseph Vincent
+
+Solo pega los archivos MP3 con esos nombres exactos en esta carpeta y el reproductor de vinilo los cargará automáticamente.
+Si alguno aún no está descargado, la playlist también incluye un botón rápido para abrir la canción en YouTube.

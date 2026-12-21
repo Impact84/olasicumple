@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>¡Feliz Cumpleaños Mi Amor! 🎂🫧</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <meta name="theme-color" content="#061322" />
+  <meta name="description" content="Una sorpresa muy especial preparada para el 26 de diciembre." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="🎁 Una Sorpresa Especial • 26 de Diciembre ✨" />
+  <meta property="og:description" content="Un detalle hecho con mucho cariño. Abre el enlace para ver cuánto falta..." />
+  <meta property="og:url" content="https://impact84.github.io/olasicumple/" />
+  <meta property="og:image" content="https://impact84.github.io/olasicumple/assets/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Three.js & Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+</head>
+<body class="is-locked">
+  <!-- Barra superior de progreso de lectura -->
+  <div id="scrollProgressBar" class="scroll-progress-bar" aria-hidden="true"></div>
+  <!-- Fondo animado de burbujas Lagoona, destellos y ondas marinas -->
+  <canvas id="bgBubblesCanvas" aria-hidden="true"></canvas>
+  <div class="lagoona-caustics" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       REGALO 3D REALISTA (APARECE SOLO AL LLEGAR EL 26 DE DIC)
+  ========================================================== -->
+  <div id="gift-intro" class="gift-intro hidden" role="dialog" aria-label="Regalo de cumpleaños">
+    <div class="gift-intro-header">
+      <span class="pill-badge lagoona-shimmer">🫧🐚 ¡LLEGÓ EL 26 DE DICIEMBRE! • EDICIÓN LAGOONA GLAM</span>
+      <h1 class="script-title glow-text">¡Tu Regalo Está Listo Amochi de Amochis!</h1>
+      <p class="intro-sub">La espera terminó cariño… toca tu caja de regalo para desatar el lazo y descubrir tu sorpresa, yei! ✨</p>
+    </div>
+
+    <div class="gift-stage">
+      <canvas id="giftCanvas"></canvas>
+      <div class="gift-hint" id="giftHint">Toca el regalo para abrirlo (<span id="giftTapCount">0</span>/3) 🎁</div>
+    </div>
+
+    <div class="gift-actions">
+      <button id="openGiftBtn" class="btn-primary">🎁 Toque</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       NAVBAR RESPONSIVA GLASSMORPHISM
+  ========================================================== -->
+  <header class="top-nav" id="topNav">
+    <a href="#inicio" class="nav-brand" id="navBrandLink">🫧 Mi Amochi<span>26·12</span></a>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">☰</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="#inicio" class="always-unlocked">Inicio</a>
+      <a href="#michis" class="lockable-link">Michis</a>
+      <a href="#distancia" class="lockable-link">Distancia</a>
+      <a href="#juegos" class="lockable-link">Minijuegos</a>
+      <a href="#galeria" class="lockable-link">Recuerdos</a>
+      <a href="#cupones" class="lockable-link">Cupones</a>
+      <a href="#musica" class="lockable-link">Playlist</a>
+      <a href="#carta" class="lockable-link">Carta</a>
+      <a href="#torta" class="lockable-link">Torta 3D 🎂</a>
+    </nav>
+  </header>
+
+  <!-- Mini Reproductor Flotante (censurado mientras está bloqueado) -->
+  <div class="mini-player" id="miniPlayer">
+    <button id="miniPlayBtn" class="mini-play-btn" aria-label="Reproducir o pausar música">▶</button>
+    <div class="mini-track-info">
+      <span id="miniTrackTitle">Amor Mío</span>
+      <small id="miniTrackArtist">Diego Barrera Requintista</small>
+    </div>
+    <button id="miniNextBtn" class="mini-next-btn" aria-label="Siguiente canción">⏭</button>
+    <div class="mini-player-censor" id="miniPlayerCensor" aria-hidden="true">
+      <span>🔒 Un secretito riquito riquito • 26/12</span>
+    </div>
+  </div>
+
+  <!-- Barra flotante discreta solo visible cuando entras con el atajo secreto de desarrollador -->
+  <div id="devModePill" class="dev-mode-pill hidden">
+    <span>🛠️ Vista Dev</span>
+    <button id="devReplayGiftBtn" type="button">🎁 Ver Regalo 3D</button>
+    <button id="devResetAllBtn" type="button">🔄 Reiniciar todo</button>
+    <button id="devRelockBtn" type="button">🔒 Bloquear</button>
+  </div>
+
+  <!-- =========================================================
+       CONTENIDO PRINCIPAL
+  ========================================================== -->
+  <main id="mainContent">
+
+    <!-- 1. HERO + CUENTA REGRESIVA + TARJETITAS SOBRE ELLA -->
+    <section id="inicio" class="section hero-section reveal">
+      <div class="hero-card glass-card lagoona-scales">
+        <div class="pearl-corner tl">🫧</div>
+        <div class="pearl-corner tr">🐚</div>
+
+        <div class="hero-badges">
+          <span class="pill-badge aqua lagoona-shimmer">🫧 Lagoona Blue Glam Edition</span>
+          <span class="pill-badge coral">🎄+1 • 26 de Diciembre</span>
+        </div>
+
+        <h1 class="hero-title">
+          <span class="script-title">¡Feliz Cumpleaños,</span>
+          <span class="gradient-name">Mi Amor!</span>
+        </h1>
+        <p class="hero-fullname">Andrea Karen Aguilera Canchari</p>
+        <p class="hero-lead">
+          Desde aquellas clases virtuales en <strong>2021</strong> hasta el día de hoy, iluminas mi vida con tu sonrisa, tu ternura y ese corazón tan bonito que tienes (C:). Hoy celebramos tu vida a lo grande mi niña bella 💖
+        </p>
+
+        <!-- Cuenta regresiva al 26 de diciembre -->
+        <div class="countdown-wrapper" id="countdownWrapper">
+          <div class="countdown-label" id="countdownLabel">¡Pónganle condón! porque se viene el 26 de diciembre 😱</div>
+          <div class="countdown-grid" id="countdownGrid">
+            <div class="cd-box"><span id="cdDays">00</span><small>Días</small></div>
+            <div class="cd-box"><span id="cdHours">00</span><small>Horas</small></div>
+            <div class="cd-box"><span id="cdMins">00</span><small>Min</small></div>
+            <div class="cd-box"><span id="cdSecs">00</span><small>Seg</small></div>
+          </div>
+          <div class="birthday-banner hidden" id="birthdayBanner">
+            🎉 ¡YA ES 26 DE DICIEMBRE! ¡FELIZ CUMPLEAÑOS MI COZARON DE MELON! 🎉
+          </div>
+          <p class="countdown-lock-note" id="countdownLockNote">
+            🔒 Tu regalo y todas sus sorpresas se desbloquearán cuando el reloj llegue a cero. Besho
+          </p>
+        </div>
+
+        <!-- Tarjetitas ligeras y cariñosas sobre ella -->
+        <div class="kpi-strip">
+          <div class="kpi-item">
+            <span class="kpi-tag">ORGULLO TOTAL</span>
+            <strong>La mejor inge ✨</strong>
+            <small>A pesar de todas las paradas de planta</small>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-tag">DESDE EL 2021</span>
+            <strong>Mi Favorita 💕</strong>
+            <small>De clases virtuales a toda una vida</small>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-tag">MAMÁ GATUNA</span>
+            <strong>Cusi & Frijol 🐾</strong>
+            <small>Y Bolillo esperando conocerlos</small>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-tag">ESTILO ÚNICO</span>
+            <strong>Lagoona Blue🫧</strong>
+            <small>Inspirada en ti brillante e insuperable</small>
+          </div>
+        </div>
+
+        <div class="hero-cta-row" id="heroCtaRow">
+          <a href="#michis" class="btn-primary">🐾 Ver sorpresa de los michis</a>
+          <a href="#juegos" class="btn-secondary">🎮 Ir a los minijuegos</a>
+          <a href="#torta" class="btn-ghost">🎂 Ir al cierre con tu Torta 3D</a>
+        </div>
+      </div>
+
+      <!-- Cortina de misterio que aparece debajo del Inicio mientras aún no es 26 de diciembre -->
+      <div id="lockedVaultPreview" class="locked-vault-preview glass-card">
+        <div class="vault-blur-deco" aria-hidden="true">
+          <div class="fake-blur-block b1"></div>
+          <div class="fake-blur-block b2"></div>
+          <div class="fake-blur-block b3"></div>
+        </div>
+        <div class="vault-lock-overlay">
+          <div class="vault-lock-icon">🔒🎁</div>
+          <h3>¡Alto ahí jijija!</h3>
+          <p>
+            Debajo de este candado te esperan tu regalitos que son varios… pero todo sigue <strong>ultra secreto</strong> hasta el <strong>26 de diciembre</strong> hasta eso cero chisme ✨💖
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EL ENCUENTRO DE LOS MICHIS (BOLILLO + CUSI + FRIJOL) -->
+    <section id="michis" class="section reveal">
+      <div class="section-header">
+        <span class="pill-badge aqua">CUMPLIENDO UN DESEO ESPECIAL</span>
+        <h2 class="section-title">¡OMAIGA Bolillo conoció a Cusi y Frijol! 🐾🎉</h2>
+        <p class="section-desc">
+          Una vez me dijiste que sería lindo que nuestros michis se conocieran… así que se juntaron para celebrar el cumpleaños de su mami.
+        </p>
+      </div>
+
+      <!-- Foto generada por IA -->
+      <div class="reunion-frame glass-card lagoona-scales">
+        <div class="reunion-img-wrap">
+          <img src="assets/michis/reunion_michis.jpg?v=2" alt="Bolillo, Cusi y Frijol hicieron una chanchita para comprarte un rico pastel (aunque creo que al final se lo comeran ellos)" id="reunionPhoto" />
+          <span class="reunion-ribbon">🎂 Cumpleaños de mamá • Edición Oficial</span>
+        </div>
+        <p class="reunion-caption">
+          <strong>Bolillo, Cusi y Frijol</strong> posando con sus gorritos de fiesta. ¡Algún día esta foto será 100% en vivo y en directo! 🐱
+        </p>
+      </div>
+
+      <!-- Tarjetas interactivas de los 3 michis -->
+      <div class="michis-cards-grid">
+        <article class="michi-profile glass-card tilt-card" data-michi="cusi">
+          <div class="michi-ring coral-ring">
+            <img src="assets/michis/cusi.jpg" alt="Cusi" />
+            <span class="party-hat-badge">🎉</span>
+          </div>
+          <h3>Cusi</h3>
+          <span class="michi-role">Dueña de la casa 👑</span>
+          <p class="michi-quote">"Feliz cumple mami, hoy te perdono todo… pero trae comidita."</p>
+          <button class="btn-subtle michi-pet-btn">🐾 Acariciar a Cusi</button>
+        </article>
+
+        <article class="michi-profile glass-card tilt-card" data-michi="frijol">
+          <div class="michi-ring aqua-ring">
+            <img src="assets/michis/frijolito.jpg" alt="Frijol" />
+            <span class="party-hat-badge">🎂</span>
+          </div>
+          <h3>Frijol</h3>
+          <span class="michi-role">El cabezón más boni 💙</span>
+          <p class="michi-quote">"¡Miau cumpleañero! Ya somos panas con Bolillo, pero es muy boli."</p>
+          <button class="btn-subtle michi-pet-btn">🐾 Acariciar a Frijol</button>
+        </article>
+
+        <article class="michi-profile glass-card tilt-card" data-michi="bolillo">
+          <div class="michi-ring gold-ring">
+            <img src="assets/michis/bolillo.jpg" alt="Bolillo" />
+            <span class="party-hat-badge">🍞</span>
+          </div>
+          <h3>Bolillo</h3>
+          <span class="michi-role">Enviado especial desde Cajamarca ✨</span>
+          <p class="michi-quote">"Hoy estoy sin modo corrupto solo para ser bolis extremos mami."</p>
+          <button class="btn-subtle michi-pet-btn">🍞 Acariciar a Bolillo</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. MAPA INTERACTIVO: CAJAMARCA ↔ LIMA ↔ HUANCAYORK -->
+    <section id="distancia" class="section reveal">
+      <div class="section-header">
+        <span class="pill-badge aqua">NUESTRA RUTA DE AMOR</span>
+        <h2 class="section-title">Cajamarca ↔ Lima ↔ Huancayo 🗺️💖</h2>
+        <p class="section-desc">
+          Yo desde mi tierra <strong>Cajamarca</strong>, tú chambeando en <strong>Lima</strong> (donde voy a visitarte de vez en cuando), y <strong>Huancayork</strong> tu tierra y donde nos conocimos, pronto iré a visitarte ahí también mi amor.
+        </p>
+      </div>
+
+      <div class="map-panel glass-card lagoona-scales">
+        <div class="map-visual">
+          <svg viewBox="0 0 600 320" class="peru-connection-svg" id="peruMapSvg" aria-label="Mapa de conexión Cajamarca Lima Huancayork">
+            <defs>
+              <linearGradient id="routeGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2ef2d5" />
+                <stop offset="100%" stop-color="#ff6b9d" />
+              </linearGradient>
+              <linearGradient id="routeGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ff6b9d" />
+                <stop offset="100%" stop-color="#fbbf24" />
+              </linearGradient>
+              <linearGradient id="routeGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2ef2d5" />
+                <stop offset="100%" stop-color="#fbbf24" />
+              </linearGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="4" result="coloredBlur" />
+                <feMerge>
+                  <feMergeNode in="coloredBlur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Cuadrícula sutil de fondo -->
+            <g opacity="0.14" stroke="#2ef2d5" stroke-width="0.6">
+              <line x1="0" y1="64" x2="600" y2="64" />
+              <line x1="0" y1="128" x2="600" y2="128" />
+              <line x1="0" y1="192" x2="600" y2="192" />
+              <line x1="0" y1="256" x2="600" y2="256" />
+              <line x1="120" y1="0" x2="120" y2="320" />
+              <line x1="240" y1="0" x2="240" y2="320" />
+              <line x1="360" y1="0" x2="360" y2="320" />
+              <line x1="480" y1="0" x2="480" y2="320" />
+            </g>
+
+            <!-- Ruta Cajamarca -> Lima -->
+            <path id="pathCajLima" d="M 125 82 Q 190 195 295 220" fill="none" stroke="url(#routeGrad1)" stroke-width="3.5" stroke-dasharray="8 8" filter="url(#glow)">
+              <animate attributeName="stroke-dashoffset" from="32" to="0" dur="1.6s" repeatCount="indefinite" />
+            </path>
+
+            <!-- Ruta Lima -> Huancayork -->
+            <path id="pathLimaHyo" d="M 295 220 Q 390 165 480 185" fill="none" stroke="url(#routeGrad2)" stroke-width="3" stroke-dasharray="6 6" filter="url(#glow)">
+              <animate attributeName="stroke-dashoffset" from="24" to="0" dur="1.8s" repeatCount="indefinite" />
+            </path>
+
+            <!-- Ruta Cajamarca -> Huancayork -->
+            <path id="pathCajHyo" d="M 125 82 Q 330 65 480 185" fill="none" stroke="url(#routeGrad3)" stroke-width="2" stroke-dasharray="4 8" opacity="0.55">
+              <animate attributeName="stroke-dashoffset" from="24" to="0" dur="2.6s" repeatCount="indefinite" />
+            </path>
+
+            <!-- Corazón viajando Cajamarca -> Lima -->
+            <text font-size="18" filter="url(#glow)">
+              ❤️
+              <animateMotion dur="3.5s" repeatCount="indefinite" path="M 125 82 Q 190 195 295 220" />
+            </text>
+
+            <!-- Avioncito hacia Huancayork -->
+            <text font-size="14" opacity="0.85">
+              ✈️
+              <animateMotion dur="5.2s" repeatCount="indefinite" path="M 125 82 Q 330 65 480 185" />
+            </text>
+
+            <!-- Contenedor para abrazos disparados al hacer clic -->
+            <g id="hugBurstLayer"></g>
+
+            <!-- Ciudad 1: Cajamarca -->
+            <g class="city-node" transform="translate(125, 82)">
+              <circle r="18" fill="rgba(46, 242, 213, 0.18)">
+                <animate attributeName="r" values="12;24;12" dur="2.4s" repeatCount="indefinite" />
+              </circle>
+              <circle r="7" fill="#2ef2d5" filter="url(#glow)" />
+              <text y="-24" text-anchor="middle" fill="#e6fffa" font-weight="700" font-size="14">Cajamarca</text>
+              <text y="26" text-anchor="middle" fill="#94d8d0" font-size="11">Mi tierra (yo + Bolillo 🍞)</text>
+            </g>
+
+            <!-- Ciudad 2: Lima -->
+            <g class="city-node" transform="translate(295, 220)">
+              <circle r="20" fill="rgba(255, 107, 157, 0.22)">
+                <animate attributeName="r" values="14;28;14" dur="2.1s" repeatCount="indefinite" />
+              </circle>
+              <circle r="8" fill="#ff6b9d" filter="url(#glow)" />
+              <text y="32" text-anchor="middle" fill="#ffe4ef" font-weight="700" font-size="15">Lima ✨</text>
+              <text y="48" text-anchor="middle" fill="#ffb8d2" font-size="11">Tu chamba • Te visito de vez en cuando</text>
+            </g>
+
+            <!-- Ciudad 3: Huancayork -->
+            <g class="city-node" transform="translate(480, 185)">
+              <circle r="16" fill="rgba(251, 191, 36, 0.18)">
+                <animate attributeName="r" values="10;22;10" dur="2.8s" repeatCount="indefinite" />
+              </circle>
+              <circle r="7" fill="#fbbf24" filter="url(#glow)" />
+              <text y="-22" text-anchor="middle" fill="#fef3c7" font-weight="700" font-size="14">Huancayork 🏔️</text>
+              <text y="26" text-anchor="middle" fill="#fde68a" font-size="11">¡Pronto una visita por allá!</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="map-controls">
+          <div class="distance-stats">
+            <div><span class="stat-label">Cajamarca → Lima</span><strong>~850 km</strong></div>
+            <div><span class="stat-label">Beshos enviados</span><strong id="hugCounter">0</strong></div>
+          </div>
+          <div class="map-note-card">
+            📍 Voy a visitarte a <strong>Lima</strong> de vez en cuando para engreírte mi amochi, y también sería elegante ir a visitarte pronto en <strong>Huancayork</strong> donde empezó todo.
+          </div>
+          <button id="sendHugBtn" class="btn-primary">😘 Enviar besho</button>
+          <p id="hugToast" class="hug-toast">Toca el botón para recibir un beso delivery con audio directo desde Cajamarca 💌</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ZONA DE MINIJUEGOS -->
+    <section id="juegos" class="section reveal">
+      <div class="section-header">
+        <span class="pill-badge coral">ZONA INTERACTIVA</span>
+        <h2 class="section-title">Minijuegos para Mi Amor 🎮✨</h2>
+        <p class="section-desc">
+          ¡Dos juegos hechos solo para ti cariño! Elige tu michi favorito o revienta los globos movedizos.
+        </p>
+      </div>
+
+      <div class="games-panel glass-card lagoona-scales">
+        <div class="game-tabs">
+          <button class="game-tab active" data-game="catcher">🐱 Michi atrapador</button>
+          <button class="game-tab" data-game="balloons">🎈 Globos Flotines</button>
+        </div>
+
+        <!-- JUEGO 1: MICHI CATCHER -->
+        <div id="game-catcher" class="game-view active">
+          <div class="catcher-topbar">
+            <div class="char-picker">
+              <span>Elige tu michi:</span>
+              <button class="char-btn active" data-char="bolillo">🍞 Bolillo</button>
+              <button class="char-btn" data-char="cusi">👑 Cusi</button>
+              <button class="char-btn" data-char="frijol">💙 Frijol</button>
+            </div>
+            <div class="catcher-hud">
+              <span>Puntos: <strong id="catcherScore">0</strong></span>
+              <span>Vidas: <strong id="catcherLives">❤️❤️❤️</strong></span>
+              <span>Récord: <strong id="catcherBest">0</strong></span>
+            </div>
+          </div>
+
+          <!-- Poder especial del michi seleccionado -->
+          <div id="charPowerBanner" class="char-power-banner">
+            🍞 <strong>|PODER ESPECIAL| Ataque Boli:</strong> Porque simplemente es un bolillo, corre mucho más rápido que todos.
+          </div>
+
+          <div class="catcher-canvas-wrap">
+            <canvas id="catcherCanvas" width="640" height="390"></canvas>
+            <div id="catcherOverlay" class="catcher-overlay">
+              <h3>🎂 Michi atrapador: Atrapalos a todos</h3>
+              <p>
+                Atrapa tortitas 🎂 (+10), regalos 🎁 (+15), burbujas Lagoona 🫧 (+25) y ajinomens 🍜 (+30).<br />
+                ¡Esquiva los despertadores malos ⏰ y las ventanas de excel <code>Error!</code>!
+              </p>
+              <p class="small-tip">Meta: <strong>2000 puntos</strong> para desbloquear un premio especial 🏆</p>
+              <button id="startCatcherBtn" class="btn-primary">▶ ¡Jugar ahora!</button>
+            </div>
+          </div>
+          <p class="game-controls-hint">📱 En celular: desliza el dedo sobre el juego • 💻 En PC: mueve el mouse o usa ⬅️ ➡️</p>
+
+          <div id="rewardUnlockBox" class="reward-unlock-box hidden">
+            <p>🏆 <strong>¡Meta de 2,000 puntos alcanzada VAMOVAMOVAMO!</strong> Desbloqueaste tu recompensa.</p>
+            <button id="showRewardBtn" class="btn-primary" type="button">Mostrar recompensa</button>
+          </div>
+        </div>
+
+        <!-- JUEGO 2: GLOBOS CON FÍSICA REAL -->
+        <div id="game-balloons" class="game-view">
+          <div class="balloons-hud">
+            <span>Mensajes descubiertos: <strong id="balloonsPopped">0</strong> / <strong>12</strong></span>
+            <button id="resetBalloonsBtn" class="btn-subtle">🔄 Soltar nuevos globos</button>
+          </div>
+          <div id="balloonsArena" class="balloons-arena"></div>
+          <div id="balloonMessageBox" class="balloon-message-box">
+            🎈 ¡Atrapa los globos en movimiento para leer algunos mensajitos osiosi!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. GALERÍA 3D DE RECUERDOS -->
+    <section id="galeria" class="section reveal">
+      <div class="section-header">
+        <span class="pill-badge aqua">ÁLBUM INTERACTIVO</span>
+        <h2 class="section-title">Nuestros Momentos Favoritos 📸</h2>
+        <p class="section-desc">
+          Desliza o usa las flechas para recorrer nuestros recuerdos. Toca el centro para verlo en grande (ojolero).
+        </p>
+      </div>
+
+      <div class="carousel3d-wrapper glass-card lagoona-scales">
+        <div class="carousel3d-stage" id="carousel3dStage">
+          <!-- Rellenado dinámicamente por JS -->
+        </div>
+        <div class="carousel3d-caption" id="carousel3dCaption"></div>
+        <div class="carousel3d-controls">
+          <button id="prevPhotoBtn" class="btn-secondary">❮ Anterior</button>
+          <span id="photoCounter" class="photo-counter">1 / 14</span>
+          <button id="nextPhotoBtn" class="btn-secondary">Siguiente ❯</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CUPONERA RASPA Y GANA -->
+    <section id="cupones" class="section reveal">
+      <div class="section-header">
+        <span class="pill-badge coral">REGALOS CANJEABLES</span>
+        <h2 class="section-title">Cuponera Raspa y Gana 🎟️✨</h2>
+        <p class="section-desc">
+          ¡Pasa tu dedo o el mouse sobre cada tarjeta para rasparla y descubrir tus vales de cumpleaños! (Válido presentando cupón al reclamar su recompensa)
+        </p>
+      </div>
+
+      <div class="coupons-grid" id="couponsGrid">
+        <!-- Generado por JS con Canvas Scratch-Off -->
+      </div>
+      <div class="text-center" style="margin-top: 20px;">
+        <button id="revealAllCouponsBtn" class="btn-ghost">✨ Revelar todos los cupones</button>
+      </div>
+    </section>
+
+    <!-- 7. PLAYLIST & REPRODUCTOR DE VINILO -->
+    <section id="musica" class="section reveal">
+      <div class="section-header">
+        <span class="pill-badge aqua">NUESTRA BANDA SONORA</span>
+        <h2 class="section-title">Playlist de Cumpleaños 💿🎶</h2>
+        <p class="section-desc">
+          Ponle play a nuestras canciones favoritas mientras disfrutas tu página, amorcito.
+        </p>
+      </div>
+
+      <div class="vinyl-panel glass-card lagoona-scales">
+        <div class="vinyl-left">
+          <div class="turntable">
+            <div class="turntable-platter"></div>
+            <div class="vinyl-disc" id="vinylDisc">
+              <div class="vinyl-grooves"></div>
+              <div class="vinyl-sheen"></div>
+              <div class="vinyl-label-ring">
+                <img src="assets/fotos/portada.jpg" alt="Nosotros" class="vinyl-cover" />
+              </div>
+              <div class="vinyl-center-hole"></div>
+            </div>
+            <div class="tonearm-assembly" id="tonearm">
+              <div class="tonearm-base"></div>
+              <div class="tonearm-rod"></div>
+              <div class="tonearm-head"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vinyl-right">
+          <div class="now-playing-info">
+            <span class="pill-badge coral" id="playerStatusBadge">EN PAUSA</span>
+            <h3 id="trackTitle">Amor Mío</h3>
+            <p id="trackArtist">Diego Barrera Requintista</p>
+          </div>
+
+          <div class="progress-wrap">
+            <span id="currentTime">0:00</span>
+            <input type="range" id="seekBar" min="0" max="100" value="0" aria-label="Progreso de canción" />
+            <span id="totalTime">0:00</span>
+          </div>
+
+          <div class="player-buttons">
+            <button id="prevTrackBtn" class="icon-btn" aria-label="Anterior">⏮</button>
+            <button id="playPauseBtn" class="play-main-btn" aria-label="Reproducir o pausar">▶</button>
+            <button id="nextTrackBtn" class="icon-btn" aria-label="Siguiente">⏭</button>
+          </div>
+
+          <div class="playlist-list" id="playlistList">
+            <!-- Rellenado por JS -->
+          </div>
+          <p id="audioNotice" class="audio-notice"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. CARTA SECRETA + DESEOS AL CIELO -->
+    <section id="carta" class="section reveal">
+      <div class="section-header">
+        <span class="pill-badge coral">DE TODO CORAZÓN</span>
+        <h2 class="section-title">Una Carta Para Mi Amochi 💌</h2>
+      </div>
+
+      <div class="letter-panel glass-card lagoona-scales">
+        <div class="envelope-3d" id="envelope3d">
+          <div class="env-flap"></div>
+          <div class="env-seal">🫧</div>
+          <div class="env-body">
+            <span>Toca para abrir tu carta, mi amor</span>
+          </div>
+        </div>
+
+        <article class="letter-paper hidden" id="letterPaper">
+          <p class="letter-date">26 de diciembre • Para Andrea Karen Aguilera Canchari (Mi vida entera)</p>
+          <h3>¡Feliz cumpleaños, mi amor! 🎂💖</h3>
+          <p>
+            Hoy no es un día cualquiera cariño. El mundo acaba de celebrar Navidad, pero para mí la verdadera magia llega justo un día después: <strong>el 26 de diciembre</strong>, el día en que naciste tú.
+          </p>
+          <p>
+            A veces me pongo a pensar en todo lo que ha pasado desde aquel <strong>2021</strong> cuando solo nos conocíamos por clases virtuales, y me llena de orgullo ver la mujer tan increíble que eres hoy: brillante, dedicada, responsable como <strong>Ingeniera Industrial</strong> en <strong>Ajinomoto</strong>, con un corazón enorme y rodeada de grandes personas.
+          </p>
+          <p>
+            Sé que ahora la distancia entre nosotros desde <strong>Cajamarca</strong> hasta <strong>Lima</strong> nos hace extrañarnos bastante, pero cada visita que te hago de vez en cuando vale oro… y también me ilusiona muchísimo poder ir a visitarte pronto a <strong>Huancayo</strong>, donde nos conocimos y empezó todo esto tan bonito y hacer las cosas que siempre haciamos en nuestro tiempo en la universidad, me da mucha nostalgia recordar y ver como se han tornado las cosas pero sé que el destino tiene algo mejor para nosotros y creceremos juntos algún día teniendonos el uno al otro, te lo prometo.
+          </p>
+          <p>
+            Gracias por ser mi compañera, mi mejor amiga, mi novia, mi confidente, mi maestra, mi todo, gracias de verdad, por tu alegría, por tus ocurrencias, por tu comprensión, por todo tu amor y por dejarme celebrar otro año más de tu vida. Deseo de corazón que este nuevo año te traiga salud, paz, éxitos gigantes,  millones de sonrisas y todo lo bueno del mundo.
+          </p>
+          <p class="letter-sign">
+            Te amo muchísimo mi amor. Te mando un <strong>besho</strong> gigante.<br />
+            <em>Con todo el amor que puede dar mi corazón, tu Awawewiwo ✨❤️</em>
+          </p>
+        </article>
+
+        <div class="lantern-zone">
+          <button id="launchWishBtn" class="btn-primary">🏮 Lanzar deseo al cielo</button>
+          <div id="wishFloatContainer" class="wish-float-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. GRAN CIERRE: TORTA DE CUMPLEAÑOS 3D INTERACTIVA CON BANDERILLAS -->
+    <section id="torta" class="section reveal">
+      <div class="section-header">
+        <span class="pill-badge coral lagoona-shimmer">✨ GRAN CIERRE DE CUMPLEAÑOS ✨</span>
+        <h2 class="section-title">¡Hora de Soplar Tu Torta, Omaigaing! 🎂🫧</h2>
+        <p class="section-desc">
+          Gira tu torta Lagoona en 360° para ver todas las <strong>banderillas especiales</strong> que puse para ti. ¡Pide tu deseo de cumpleaños mientras suena tu canción y sopla las velitas!
+        </p>
+      </div>
+
+      <div class="cake-panel glass-card lagoona-scales">
+        <div class="cake-song-bar">
+          <span class="cake-song-pill" id="cakeSongStatus">🎵 Canción de cierre: "Queremos que partan la torta"</span>
+          <button id="cakeSongToggleBtn" class="btn-subtle">🔊 Poner / Pausar canción</button>
+        </div>
+
+        <div class="cake-stage">
+          <canvas id="cakeCanvas"></canvas>
+          <div class="cake-overlay-tip">↔ Gira 360° para ver tus banderillas • 🫧</div>
+          <div id="micMeter" class="mic-meter hidden">
+            <span>🎤 ¡Sopla fuerte hacia el micrófono amorcito!</span>
+            <div class="mic-bar"><div id="micFill" class="mic-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="cake-controls">
+          <button id="micBlowBtn" class="btn-primary">🎤 Soplar con micrófono</button>
+          <button id="manualBlowBtn" class="btn-secondary">💨 Soplar velitas</button>
+          <button id="relightBtn" class="btn-ghost hidden">🔥 Encender otra vez</button>
+        </div>
+
+        <div id="wishUnlocked" class="wish-unlocked hidden">
+          <h3>✨ ¡YEEEEEEI Feliz Cumpleaños, Mi Amochi Hermosa! ✨</h3>
+          <p>
+            Tu deseo ya viajó directo al universo cariño. Que este nuevo año te regale metas cumplidas, mucha felicidad junto a tu familia, momentos inolvidables juntos y millones de abrazos y beshos. ¡Te amo con todo mi corazón! 💖🫧🎂
+          </p>
+          <div class="custom-wish-box">
+            <input type="text" id="customWishInput" maxlength="110" placeholder="Escribe tu propio deseo de cumpleaños aquí... ✨" autocomplete="off" />
+            <button id="sendCustomWishBtn" type="button" class="btn-primary">🏮 Lanzar mi deseo</button>
+          </div>
+          <p id="customWishFeedback" class="custom-wish-feedback"></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Hecho con todo mi amor para <strong>Mi Amochi</strong> • 26 de Diciembre 🫧🐚🎂🐾</p>
+  </footer>
+
+  <!-- Lightbox Modal para fotos y video -->
+  <div id="lightboxModal" class="lightbox-modal" aria-hidden="true">
+    <div class="lightbox-inner">
+      <button id="closeLightboxBtn" class="lightbox-close" aria-label="Cerrar">&times;</button>
+      <img id="lightboxImg" src="" alt="Recuerdo ampliado" />
+      <video id="lightboxVideo" class="hidden" controls playsinline></video>
+      <p id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- Modal del Certificado Oficial (Recompensa 2000 pts) -->
+  <div id="certificateModal" class="lightbox-modal" aria-hidden="true">
+    <div class="lightbox-inner cert-modal-inner">
+      <button id="closeCertBtn" class="lightbox-close" aria-label="Cerrar certificado">&times;</button>
+      <img src="assets/certificado_cumpleanera.png" alt="Certificado Oficial para Andrea Karen Aguilera Canchari" id="certModalImg" />
+      <div class="cert-modal-actions">
+        <a href="assets/certificado_cumpleanera.png" download="Certificado_Cumpleanera_Andrea.png" class="btn-primary">⬇️ Descargar Certificado</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Engines (Playlist + Canción especial de Torta) -->
+  <audio id="audioPlayer" preload="metadata"></audio>
+  <audio id="cakeAudioPlayer" src="assets/music/torta.mp3" preload="metadata"></audio>
+
+  <!-- Scripts Modulares -->
+  <script src="js/scene3d.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
